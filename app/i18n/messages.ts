@@ -151,7 +151,7 @@ const ko = {
     headingOutside: '지금 안동이 아니신 것 같아요',
     /** 좌표를 잡았을 때. heading(location.current)는 "지금 현재 위치 부근이에요"가 된다. */
     headingHere: '지금 이 근처예요',
-    sub: '가까운 정류장의 버스와, 기다리는 동안 다녀올 만한 곳이에요',
+    sub: '가까운 정류장의 버스와, 걸어서 다녀올 만한 곳이에요',
     locating: '위치를 확인하는 중이에요…',
     relocate: '내 위치로 다시',
 
@@ -183,7 +183,14 @@ const ko = {
     /** "걸어서 <em>갈 수 있는 곳</em>" — 뒷부분만 색을 준다. */
     walkableHeadLead: '걸어서 ',
     walkableHeadEmphasis: '갈 수 있는 곳',
-    walkableSub: '버스를 기다리는 동안 다녀올 수 있어요',
+    /**
+     * ⚠️ "버스를 기다리는 동안 다녀올 수 있어요"였다. **거짓이었다.**
+     *    이 목록은 `index.vue`에서 반경 2km(`WALKABLE_M`)로만 고르고
+     *    도착 예정 시간(`predictTm`)과 이어져 있지 않다. 2km는 편도 30분이라
+     *    다음 차가 5분 뒤에 오는 화면에서도 같은 문장이 떴다.
+     *    대기시간과 이으려면 왕복 판정이 필요하다 — 그건 발전계획으로 미뤘다.
+     */
+    walkableSub: '여기서 2km 안이에요. 버스를 타지 않아도 돼요',
 
     rideableHead: '버스로 갈 수 있는 가까운 곳',
     rideableSub: '걸어가기엔 멀어요. 돌아오는 편까지 함께 확인하세요',
@@ -756,7 +763,7 @@ const en: Messages = {
     heading: (place: string) => `You're near ${place}`,
     headingOutside: "Looks like you're outside Andong",
     headingHere: "Here's what's around you",
-    sub: 'Buses from the nearest stop, and places worth a look while you wait',
+    sub: 'Buses from the nearest stop, and places worth a look on foot',
     locating: 'Finding your location…',
     relocate: 'Use my location',
 
@@ -778,7 +785,7 @@ const en: Messages = {
 
     walkableHeadLead: 'Places you can ',
     walkableHeadEmphasis: 'walk to',
-    walkableSub: 'Close enough to visit while you wait for the bus',
+    walkableSub: 'Within 2 km of here — no bus needed',
 
     rideableHead: 'Nearby, but you will want the bus',
     rideableSub: 'Too far to walk. Check the return trip before you go',
