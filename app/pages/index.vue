@@ -43,8 +43,20 @@ const placeLabel = computed(() => t.value.location[location.value.label])
 const heading = computed(() => {
   if (location.value.reason === 'outside') return t.value.home.headingOutside
   if (location.value.label === 'current') return t.value.home.headingHere
+  if (locationPending.value) return t.value.home.headingPending
   return t.value.home.heading(placeLabel.value)
 })
+
+/**
+ * 아직 위치 답을 못 받은 상태 — SSR 첫 화면과, 브라우저가 답하기 전 1~2초.
+ *
+ * 'origin'인데 이유가 없다는 건 "실패한 게 아니라 아직 모른다"는 뜻이다. `locate`는 결국
+ * 'current'가 되거나 reason을 남기므로(시간 초과 8초도 'denied'), 이 상태는 오래 가지 않는다.
+ * 이때 "지금 안동역 부근이에요"라고 단정하면 안동 밖 사용자는 1~2초 뒤 제목이 뒤집히는 걸 본다.
+ */
+const locationPending = computed(
+  () => location.value.label === 'origin' && location.value.reason === null,
+)
 
 const locationReason = computed(() =>
   location.value.reason ? t.value.location[location.value.reason] : null,
@@ -536,7 +548,7 @@ onMounted(() => {
             위치를 못 잡았을 때 이유만 적어 두면 막다른 길이다. 권한을 나중에 허용해도
             새로고침 말고는 되돌릴 방법이 없었다. 다시 시도를 같은 자리에 둔다.
           -->
-          <p v-if="locationReason || locating" class="mt-2 text-[13px] text-muted">
+          <p v-if="locationReason || (locating && !locationPending)" class="mt-2 text-[13px] text-muted">
             <template v-if="locating">{{ t.home.locating }}</template>
             <template v-else>
               {{ locationReason }}
