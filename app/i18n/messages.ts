@@ -151,6 +151,12 @@ const ko = {
     headingOutside: '지금 안동이 아니신 것 같아요',
     /** 좌표를 잡았을 때. heading(location.current)는 "지금 현재 위치 부근이에요"가 된다. */
     headingHere: '지금 이 근처예요',
+    /**
+     * 위치 응답을 기다리는 동안의 제목. 첫 화면(SSR)과 브라우저가 답하기 전 1~2초가 여기다.
+     * ⚠️ 이 자리에 "지금 안동역 부근이에요"를 쓰면 안동 밖 사용자는 그 문장을 1~2초 읽은 뒤
+     *    "안동이 아니신 것 같아요"로 뒤집히는 걸 본다. 아직 모르는 동안은 모른다고 말한다.
+     */
+    headingPending: '어디 계신지 확인하고 있어요',
     sub: '가까운 정류장의 버스와, 걸어서 다녀올 만한 곳이에요',
     locating: '위치를 확인하는 중이에요…',
     relocate: '내 위치로 다시',
@@ -763,6 +769,7 @@ const en: Messages = {
     heading: (place: string) => `You're near ${place}`,
     headingOutside: "Looks like you're outside Andong",
     headingHere: "Here's what's around you",
+    headingPending: 'Checking where you are',
     sub: 'Buses from the nearest stop, and places worth a look on foot',
     locating: 'Finding your location…',
     relocate: 'Use my location',
