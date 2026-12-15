@@ -41,7 +41,34 @@ export function useLocation() {
 
   const locating = useState('location-pending', () => false)
 
-  function locate() {
+  /**
+   * 안동역 원점으로 되돌리고 이유를 남긴다.
+   *
+   * ⚠️ `reason`만 바꾸고 좌표를 두면 안 된다. 한 번 위치를 잡은 뒤 홈을 다시 열 때
+   *    안동 밖이거나 시간 초과가 나면, 안내줄은 "안동역을 기준으로 보여드리고 있어요"라고
+   *    말하는데 목록은 **예전 좌표**로 계산되고 있었다. 제목도 label이 'current'로 남아
+   *    "지금 이 근처예요"라고 했다. 안내줄이 말하는 기준과 실제 기준을 하나로 맞춘다.
+   */
+  function fallBack(reason: LocationReason) {
+    state.value = {
+      lat: ANDONG_ORIGIN.lat,
+      lng: ANDONG_ORIGIN.lng,
+      label: 'origin',
+      isFallback: true,
+      reason,
+    }
+  }
+
+  /**
+   * @param fresh 사용자가 "내 위치로 다시"를 눌렀을 때 true. 브라우저가 들고 있는
+   *   5분짜리 캐시 좌표를 쓰지 않는다.
+   *
+   * ⚠️ 첫 진입은 캐시를 써도 된다 — 빨리 그리는 편이 낫다. 하지만 다시 시도에서
+   *    캐시를 쓰면 안동에 돌아와 버튼을 눌러도 5분 동안 직전 좌표(안동 밖)가 그대로
+   *    돌아와 "안동이 아니신 것 같아요"가 풀리지 않는다. 실측(Chromium): 좌표를 바꾼 뒤
+   *    `maximumAge: 300000`으로 다시 물으면 바뀌기 전 좌표가 온다.
+   */
+  function locate(fresh = false) {
     if (!import.meta.client || !navigator.geolocation) {
       state.value.reason = 'unsupported'
       return
@@ -54,7 +81,7 @@ export function useLocation() {
         locating.value = false
 
         if (!isInAndong(coords.latitude, coords.longitude)) {
-          state.value.reason = 'outside'
+          fallBack('outside')
           return
         }
 
@@ -69,25 +96,21 @@ export function useLocation() {
       () => {
         locating.value = false
         // 거부·실패를 구분하지 않는다. 사용자가 할 일은 어느 쪽이든 같다.
-        state.value.reason = 'denied'
+        fallBack('denied')
       },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 5 * 60 * 1000 },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: fresh ? 0 : 5 * 60 * 1000 },
     )
   }
 
   /**
    * 지도에 찍어도 되는 좌표. 안동 안에서 실제로 잡혔을 때만 값이 있다.
    *
-   * `label === 'current'`가 곧 "안동 안"이다 — `isInAndong()`을 통과해야만 그 값이
-   * 되기 때문이다(위 `locate`). 그래서 여기서 경계를 다시 판정하지 않는다.
-   *
-   * `reason`까지 보는 건 화면을 연 채 안동을 벗어난 경우 때문이다. 그때 label은
-   * 'current'로 남고 좌표는 낡은 값이라, 그 자리에 점을 찍으면 없는 곳에 내가 찍힌다.
+   * `label === 'current'`가 곧 "안동 안에서 방금 잡힌 좌표"다 — `isInAndong()`을
+   * 통과해야만 그 값이 되고, 안동 밖·실패는 `fallBack`이 'origin'으로 되돌린다.
+   * 그래서 여기서 경계나 `reason`을 다시 보지 않는다.
    */
   const me = computed(() =>
-    state.value.label === 'current' && state.value.reason !== 'outside'
-      ? { lat: state.value.lat, lng: state.value.lng }
-      : null,
+    state.value.label === 'current' ? { lat: state.value.lat, lng: state.value.lng } : null,
   )
 
   return { location: state, locating, locate, me }

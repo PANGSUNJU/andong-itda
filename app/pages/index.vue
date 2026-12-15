@@ -34,8 +34,8 @@ const placeLabel = computed(() => t.value.location[location.value.label])
  * 서울에서 연 사람이 26px로 읽는 게 그 문장이었고, 맞는 말은 13px 안내줄에 있었다.
  * 안동역 기준이라는 사실은 그 안내줄이 계속 맡는다(`t.location.outside`).
  *
- * 순서가 중요하다. 화면을 열어 둔 채 안동을 벗어나면 label은 'current'로 남고
- * reason만 'outside'로 바뀐다(→ `useLocation`). 그때도 바깥이라는 사실이 이긴다.
+ * 안동 밖이면 `useLocation`이 label을 'origin'으로 되돌리고 reason을 'outside'로
+ * 남긴다. 그래서 reason을 먼저 본다 — 그러지 않으면 "지금 안동역 부근이에요"가 된다.
  *
  * 'denied'·'unsupported'는 여기서 갈라지지 않는다 — 권한을 거부한 사람이 실제로
  * 안동에 있을 수 있어서, 그 경로에서 "안동이 아니신 것 같아요"는 또 다른 거짓이 된다.
@@ -543,7 +543,7 @@ onMounted(() => {
               <button
                 type="button"
                 class="ml-1 font-medium text-muted underline"
-                @click="locate()"
+                @click="locate(true)"
               >
                 {{ t.home.relocate }}
               </button>
